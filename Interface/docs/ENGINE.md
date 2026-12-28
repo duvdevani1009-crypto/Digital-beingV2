@@ -2,11 +2,11 @@
 
 ## Files and lifecycle
 
-[Build script](../build.py) embeds Three.js, three local WebP textures and four scripts in a single HTML document. The unbundled [entry point](../index.html) also works via a local HTTP server after npm install. Load order matters because the scripts share browser globals.
+[Build script](../build.py) embeds Three.js, five local WebP textures and four scripts in a single HTML document. The unbundled [entry point](../index.html) also works via a local HTTP server after npm install. Load order matters because the scripts share browser globals.
 
 1. [Renderer](../render.js) creates the WebGL canvas, perspective camera, lighting, textures and geometry helpers.
 2. [Scenery](../assets/island.js) constructs the outdoor world and the cottage cutaway. The terrain and footsteps share a height function.
-3. [Actors](../assets/traveler.js) builds separate movable figures. Walking phase depends on distance traveled. The idle pose, scarf and head use periodic motion.
+3. [Actors](../assets/traveler.js) builds separate movable figures. Walking phase depends on distance traveled. The idle pose, sash, mantle and head use periodic motion.
 4. [Simulation](../island.js) restores browser state, computes the route, maps camera-relative input and renders each frame. There is no background process.
 
 The eight-minute clock changes light, sky, fog and water color. An offering toggles a half-day offset. Growth reaches maturity after 120 seconds and watering advances it by 20 seconds. A repeating route uses 16-second stops with a seven-second transit. Camera position, the visitor’s location and open panels are transient.
@@ -35,6 +35,14 @@ The browser stores one JSON record in `localStorage` under `luma-v1`. It contain
 
 ## Verification
 
-[check.py](../check.py) exercises the bundled document with Playwright and Chromium. It uses a fixed clock, advances frames explicitly and loads an earlier-format save. Checks cover layout widths of 320, 390, 844 and 1200 CSS pixels, touchscreen input, movement, camera modes, harvesting, light changes, cottage entry and exit, notes, input validation, reload and elapsed-time growth. This tests behavior and layout, not frame rate or actual iPhone Safari compatibility.
+[check.py](../check.py) exercises the bundled document with Playwright and Chromium. It uses a fixed clock, advances frames explicitly and loads an earlier-format save. Checks cover layout widths of 320, 390, 844 and 1200 CSS pixels, touchscreen input, movement, camera modes including Portrait, harvesting, light changes, cottage entry and exit, notes, input validation, reload and elapsed-time growth. This tests behavior and layout, not frame rate or actual iPhone Safari compatibility.
 
 For manual QA, drag around a full turn in Orbit, pinch to zoom, open the guide, tap the crystal, visit the desk, reload the same URL, and compare [day](day.webp) and [night](night.webp). Make sure the visitor remains separate from the simulated traveler and that imported visits return to the normal route.
+
+## Appearance boundary
+
+The ordinary build embeds an empty override object. The renderer supplies a fallback costume, with a separate visitor palette. A browser cloak switch applies only when the private file leaves the coat color undecided. Neither mode writes anything to Git.
+
+After the Phase 1 files are present, the inhabitant can edit `World/appearance.json` during a supervised private session. The owner can explicitly build the private variant with `python3 build.py --appearance` from Interface. It validates that one JSON file with the Phase 1 allowlist before embedding it. It accepts `hair`, `coat`, `skin` and `sash` as six-digit hex colors, `style` as swept, tied or cropped, and `mantle` as a boolean. Skin is a tint, and the fabric textures affect the final colors. Leave any key out to defer that choice. The avatar image pointer in canonical state is independent of the 3D model.
+
+Keep the generated Luma-private.html local. It contains the selected values. Rebuild and reopen it after an approved change. There is no live synchronization. A new body mesh or a face texture replacement is an engineering change. The ordinary build deliberately ignores personal records.

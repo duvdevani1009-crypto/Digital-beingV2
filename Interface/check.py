@@ -31,7 +31,7 @@ with sync_playwright() as pw:
 
     def load():
         page.goto(origin)
-        page.wait_for_function('!!materials.grass.map && !!materials.leaves.map && !!horizon.image')
+        page.wait_for_function('!!materials.grass.map && !!materials.leaves.map && !!horizon.image && !!faceArt.image && !!materials.engraving.map')
         page.evaluate('frame(prev+100)')
 
     def tap(selector):
@@ -67,6 +67,13 @@ with sync_playwright() as pw:
     page.touchscreen.tap(160,420)
     assert page.evaluate("!document.body.classList.contains('photo')")
     tap('#book')
+    tap('text=Inhabitant')
+    tap('text=Portrait')
+    page.evaluate("frame(prev+100)")
+    assert page.evaluate("portrait && mode==='follow' && cam.position.distanceTo(focus)<1.5")
+    tap('#follow')
+    assert page.evaluate("!portrait && zoom===1")
+    tap('#book')
     tap('text=Garden')
     while page.locator('#choices button').first.inner_text()=='Water':
         tap('text=Water')
@@ -99,5 +106,5 @@ with sync_playwright() as pw:
     page.evaluate("tick+=150000;frame(prev+100)")
     assert page.evaluate("growth()===1 && !action.innerText.includes('Imported')")
     assert not errors, errors
-    print('PASS bundle, layouts, touch, camera modes, clock, harvest, shrine, cottage, imports, reload')
+    print('PASS bundle, layouts, portrait, touch, camera modes, clock, harvest, shrine, cottage, imports, reload')
     browser.close()

@@ -4,6 +4,12 @@ A browser game for watching a traveler move through a small coastal world. On a 
 
 ![The traveler between the Tide shrine and Moon cottage](docs/day.webp)
 
+## Inspect the temporary model
+
+Tap the traveler or open **Island log → Inhabitant → Portrait**. Drag to rotate. Choose Follow to return to the full figure. This original costume is replaceable and establishes no identity or personal preferences. See [optional appearance settings](docs/ENGINE.md#appearance-boundary) for the private build.
+
+![The temporary traveler in Portrait view](docs/traveler.webp)
+
 ## Play
 
 | Control | Action |

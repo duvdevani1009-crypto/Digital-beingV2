@@ -27,6 +27,7 @@ const stops = {
 }
 const cycle = ['meadow', 'garden', 'shrine', 'home', 'shrine', 'garden', 'shore']
 const pos = (k) => V(stops[k][0], 0, stops[k][1])
+let portrait = false
 let mode = 'orbit',
   inside = false,
   yaw = 0.015,
@@ -42,6 +43,12 @@ function hint(t) {
   hintTimer = setTimeout(() => ($('hint').textContent = ''), 4200)
 }
 function modeSet(m) {
+  if (portrait) {
+    zoom = 1
+    pitch = 0.115
+    yaw = 0.015
+    portrait = false
+  }
   if (m === 'walk' && !inside) pitch = max(0.32, pitch)
   mode = m
   dest = null
@@ -73,7 +80,7 @@ $('follow').onclick = () => {
 }
 $('walk').onclick = () => modeSet('walk')
 function magnify(f) {
-  zoom = Math.max(0.56, Math.min(2.45, zoom * f))
+  zoom = Math.max(portrait ? 0.153 : 0.56, Math.min(2.45, zoom * f))
 }
 $('plus').onclick = () => magnify(0.83)
 $('minus').onclick = () => magnify(1.2)
@@ -155,7 +162,15 @@ function inspect(n) {
         'A stand-in follows a timed route. Import a destination chosen in a separate session for a one-minute visit. No model connected.',
         {
           Follow: () => $('follow').click(),
+          Portrait: () => {
+            $('follow').click()
+            portrait = true
+            yaw = -0.34
+            pitch = 0.043
+            zoom = 0.204
+          },
           'Change cloak': () => {
+            if (wardrobe.coat) return hint('This build uses the chosen coat color')
             state.red = !state.red
             save('Changed placeholder cloak')
           },
@@ -197,7 +212,7 @@ $('book').onclick = () =>
 $('help').onclick = () =>
   show(
     'Visitor guide',
-    'Drag to rotate. Pinch or use + and − to zoom. Follow tracks the resident. Explore adds your green visitor. Tap ground to walk or use WASD.\n\nWater the garden, harvest six flowers and offer them at the shrine. Enter the cottage to leave a local note.\n\nOne day lasts eight minutes. Growth and the simulated route catch up from your clock. No live AI or cloud saves.',
+    'Drag to rotate. Pinch or use + and − to zoom. Follow tracks the resident. Tap the traveler and choose Portrait for a close-up. Explore adds your green visitor. Tap ground to walk or use WASD.\n\nWater the garden, harvest six flowers and offer them at the shrine. Enter the cottage to leave a local note.\n\nOne day lasts eight minutes. Growth and the simulated route catch up from your clock. No live AI or cloud saves.',
     { Inhabitant: () => inspect('Inhabitant') },
   )
 $('photo').onclick = () => {
@@ -343,7 +358,7 @@ function frame(ms) {
   }
   const note = (custom ? 'Imported · ' : '') + (f < 1 ? 'Walking to ' + k : stops[k][2])
   if ($('action').textContent !== note) $('action').textContent = note
-  materials[resident.color].color.set(state.red ? '#ac2951' : resident.color)
+  resident.coat.color.set(wardrobe.coat ?? (state.red ? '#ac2951' : '#184d76'))
   if (mode === 'walk') {
     let p = visitor.g.position.clone(),
       dir = V(+!!keys.d - !!keys.a, 0, +!!keys.s - !!keys.w)
@@ -369,11 +384,18 @@ function frame(ms) {
     mode === 'orbit'
       ? V(0, 1.52, 0.2)
       : (mode === 'follow' ? resident : visitor).g.position.clone().add(V(0, 1.05, 0))
-  focus.lerp(center, ms < 100 ? 1 : 1 - Math.exp(-dt * 8))
+  if (portrait) {
+    const close = T.MathUtils.smoothstep(zoom, 0.19, 0.66)
+    const target = resident.head.getWorldPosition(V())
+    target.y -= 0.137
+    center.lerp(target, 1 - close)
+  }
+  const azimuth = portrait ? yaw + resident.g.rotation.y : yaw
+  focus.lerp(center, portrait ? 1 : ms < 100 ? 1 : 1 - Math.exp(-dt * 8))
   let r = (mode === 'orbit' ? 11.9 : inside ? 7.8 : 5.45) * zoom * (cam.aspect < 0.8 ? 1.14 : 1)
   cam.position
     .copy(focus)
-    .add(V(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)).multiplyScalar(r))
+    .add(V(sin(azimuth) * cos(pitch), sin(pitch), cos(azimuth) * cos(pitch)).multiplyScalar(r))
   cam.lookAt(focus)
   // Remove blocking scenery only along the line between lens and subject.
   const sight = cam.position.clone().sub(focus)

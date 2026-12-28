@@ -264,3 +264,8 @@ function halo(p, x, y, z, r, color, opacity = 0.6) {
   p.add(h)
   return h
 }
+
+// Texture maps for the demonstration figure only.
+tiles('assets/regalia.webp', ['ivory', 'indigo', 'engraving', 'seaSilk'], false)
+const faceArt = new T.TextureLoader().load('assets/portrait.webp')
+faceArt.colorSpace = T.SRGBColorSpace

@@ -1,0 +1,118 @@
+{
+  "type": "object",
+  "required": [
+    "schema_version",
+    "initialized",
+    "session_count",
+    "last_session_id",
+    "last_session_at",
+    "status",
+    "identity",
+    "activity",
+    "location",
+    "active_project",
+    "last_error"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "initialized": {
+      "type": "boolean"
+    },
+    "session_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "last_session_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "last_session_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 20,
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "not_initialized",
+        "session_active",
+        "idle",
+        "needs_approval",
+        "error"
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "display_name",
+        "avatar_asset"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "display_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "avatar_asset": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 240
+        }
+      }
+    },
+    "activity": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "location": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "active_project": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "last_error": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 500
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

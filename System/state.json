@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "initialized": false,
+  "session_count": 0,
+  "last_session_id": null,
+  "last_session_at": null,
+  "status": "not_initialized",
+  "identity": {
+    "display_name": null,
+    "avatar_asset": null
+  },
+  "activity": null,
+  "location": null,
+  "active_project": null,
+  "last_error": null
+}

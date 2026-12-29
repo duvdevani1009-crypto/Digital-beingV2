@@ -4,6 +4,12 @@ A browser game for watching a traveler move through a small coastal world. On a 
 
 ![The traveler between the Tide shrine and Moon cottage](docs/day.webp)
 
+## Outfit A study
+
+[Inspect the new figure](studies/outfit-a/) · [Watch the walk](studies/outfit-a/docs/Walk.mp4) · [Download the animated model](studies/outfit-a/Outfit-A.glb)
+
+The study has its own build and save slot. It uses the island scenery and a temporary rigged figure with a linen shirt, teal sash and satchel. The original game and optional private appearance settings work as before.
+
 ## Inspect the temporary model
 
 Tap the traveler or open **Island log → Inhabitant → Portrait**. Drag to rotate. Choose Follow to return to the full figure. This original costume is replaceable and establishes no identity or personal preferences. See [optional appearance settings](docs/ENGINE.md#appearance-boundary) for the private build.

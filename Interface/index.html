@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Luma Isle • Digital Being</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --gold: #ffe4a0;
+      --line: 1px solid #ffdf9f85;
+      --glass: linear-gradient(145deg, #172e43f2, #112139e8);
+      --space: max(24px, env(safe-area-inset-bottom));
+      font: 15px system-ui;
+      color: #fffbf1;
+    }
+    body {
+      margin: 0;
+      background: #16314a;
+      overflow: hidden;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      touch-action: none;
+      z-index: -2;
+    }
+    body:before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(#0c214d8c, transparent 20%, transparent 73%, #091d388c);
+      pointer-events: none;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      min-height: 44px;
+    }
+    button:hover {
+      color: var(--gold);
+      background-color: #ffefbb1e;
+    }
+    button:focus-visible {
+      outline: 2px solid #ffe79e;
+    }
+    svg {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.55;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    header,
+    aside,
+    footer,
+    #tag,
+    nav {
+      position: fixed;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    #tag {
+      left: 3vw;
+      pointer-events: none;
+      text-shadow:
+        0 2px 6px #071539,
+        0 1px 14px #0b1f46;
+    }
+    header {
+      top: 26px;
+    }
+    header svg {
+      width: 56px;
+      height: 62px;
+      stroke-width: 1.25;
+      color: var(--gold);
+      filter: drop-shadow(0 1px 4px #102c54);
+    }
+    h1,
+    h2 {
+      font:
+        normal 38px/1 Georgia,
+        serif;
+      letter-spacing: 0.01em;
+      margin: 4px 0;
+    }
+    small {
+      font: bold 10px system-ui;
+      letter-spacing: 3px;
+      color: var(--gold);
+      display: block;
+    }
+    aside {
+      top: 30px;
+      right: 3vw;
+    }
+    aside,
+    #tag,
+    nav {
+      gap: 9px;
+    }
+    aside button,
+    #clock,
+    footer,
+    nav,
+    article,
+    #hint {
+      border: var(--line);
+      background: var(--glass);
+      box-shadow:
+        0 4px 18px #09192f30,
+        inset 0 0 0 3px #16314a44;
+      border-radius: 28px;
+    }
+    #clock {
+      font: 18px Georgia;
+      letter-spacing: 1px;
+      padding: 0 18px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      height: 46px;
+    }
+    #clock i {
+      color: var(--gold);
+      font: 23px Georgia;
+    }
+    #help {
+      font: 22px Georgia;
+      color: var(--gold);
+      width: 46px;
+      height: 46px;
+    }
+    footer {
+      bottom: var(--space);
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      padding: 4px;
+      gap: 2px;
+    }
+    footer button {
+      border-radius: 22px;
+      font: 500 14px system-ui;
+    }
+    footer button.on,
+    article button:hover {
+      color: #132d46;
+      background: linear-gradient(#ffefc3, #ebc980);
+    }
+    nav {
+      right: 3vw;
+      bottom: var(--space);
+      height: 54px;
+      gap: 0;
+      padding: 4px;
+    }
+    nav button {
+      padding: 0;
+      width: 43px;
+      border-radius: 50%;
+      color: var(--gold);
+    }
+    #tag {
+      bottom: calc(var(--space) + 4px);
+      font: 21px Georgia;
+    }
+    #tag small {
+      margin-bottom: 5px;
+    }
+    #tag svg {
+      width: 42px;
+      height: 42px;
+      color: var(--gold);
+      filter: drop-shadow(0 2px 3px #09192f);
+    }
+    article {
+      position: fixed;
+      right: 3vw;
+      bottom: 100px;
+      width: min(356px, 94vw);
+      max-height: 70dvh;
+      overflow: auto;
+      padding: 24px;
+      line-height: 1.58;
+      border-radius: 17px;
+      overflow-wrap: anywhere;
+    }
+    #close {
+      float: right;
+      font-size: 24px;
+      padding: 0 12px;
+      margin: -10px -12px 0 0;
+      border: 0;
+    }
+    h2 {
+      font-size: 28px;
+      color: var(--gold);
+    }
+    article button {
+      border: var(--line);
+      border-radius: 25px;
+      margin: 4px 2px;
+      font-size: 14px;
+      padding: 0 13px;
+    }
+    #hint {
+      position: fixed;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      padding: 10px 20px;
+      pointer-events: none;
+    }
+    #hint:empty,
+    .photo header,
+    .photo footer,
+    .photo aside,
+    .photo #tag,
+    .photo nav,
+    .photo:before {
+      display: none;
+    }
+    @media (max-width: 1100px) {
+      #tag {
+        bottom: calc(var(--space) + 72px);
+        font-size: 18px;
+      }
+      nav {
+        bottom: calc(var(--space) + 68px);
+      }
+    }
+    @media (max-width: 650px) {
+      header {
+        top: max(15px, env(safe-area-inset-top));
+        gap: 4px;
+      }
+      header svg {
+        width: 36px;
+        height: 42px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      small {
+        font-size: 8px;
+        letter-spacing: 2px;
+      }
+      aside {
+        top: max(15px, env(safe-area-inset-top));
+        gap: 5px;
+      }
+      #clock {
+        height: 40px;
+        font-size: 16px;
+        padding: 0 11px;
+        gap: 5px;
+      }
+      #help {
+        width: 40px;
+        height: 40px;
+      }
+      footer {
+        width: min(94vw, 410px);
+        justify-content: space-evenly;
+        border-radius: 36px;
+      }
+      footer button {
+        flex: 1;
+        gap: 3px;
+        flex-direction: column;
+        padding: 6px 0;
+        font-size: 11px;
+        min-height: 54px;
+        border-radius: 29px;
+      }
+      #tag {
+        font-size: 16px;
+        max-width: calc(94vw - 127px);
+        gap: 5px;
+        bottom: calc(var(--space) + 82px);
+      }
+      #tag svg {
+        width: 29px;
+      }
+      nav {
+        bottom: calc(var(--space) + 77px);
+        height: 44px;
+      }
+      nav button {
+        width: 39px;
+      }
+      nav svg {
+        width: 17px;
+      }
+      article {
+        bottom: calc(var(--space) + 74px);
+      }
+      #hint {
+        width: 80%;
+      }
+    }
+    @media (max-width: 380px) {
+      #tag svg {
+        display: none;
+      }
+      #tag {
+        font-size: 14px;
+      }
+      header svg {
+        display: none;
+      }
+    }
+    @media (max-height: 500px) {
+      header,
+      aside {
+        top: 9px;
+      }
+      header svg {
+        height: 37px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      footer {
+        bottom: 8px;
+      }
+      #tag {
+        display: none;
+      }
+      nav {
+        bottom: 8px;
+      }
+      article {
+        bottom: 68px;
+      }
+    }
+  </style>
+  <header>
+    <svg viewBox="0 0 60 66">
+      <path
+        d="M30 2 54 33 30 64 6 33Z M30 10 45 33 30 56 15 33Z M1 33H18M42 33H59 M30 0V17M30 50V66"
+      />
+      <path fill="currentColor" d="M30 14Q32 32 45 33Q32 34 30 52Q28 34 15 33Q28 32 30 14" />
+    </svg>
+    <div>
+      <small>DIGITAL BEING</small>
+      <h1>Luma Isle</h1>
+    </div>
+  </header>
+  <aside><span id="clock"></span><button id="help" aria-label="Visitor guide">?</button></aside>
+  <div id="hint" role="status"></div>
+  <div id="tag">
+    <svg viewBox="0 0 40 40">
+      <path d="M20 1 36 20 20 39 4 20Z M3 20H10M30 20H37" />
+      <path fill="currentColor" d="M20 11Q21 19 27 20Q21 21 20 29Q19 21 13 20Q19 19 20 11" />
+    </svg>
+    <div><small>SIMULATION</small><span id="action">Arriving on the isle…</span></div>
+  </div>
+  <footer>
+    <button id="orbit" class="on">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="6" />
+        <ellipse cx="12" cy="12" rx="12" ry="3.4" transform="rotate(-31 12 12)" /></svg
+      ><span id="orbitLabel">Orbit</span>
+    </button>
+    <button id="follow">
+      <svg viewBox="0 0 24 24">
+        <path d="M1 12Q12 -3 23 12Q12 27 1 12Z" />
+        <circle cx="12" cy="12" r="3.2" /></svg
+      >Follow
+    </button>
+    <button id="walk">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M17 6 14 14 7 18 10 10Z" /></svg
+      >Explore
+    </button>
+    <button id="book">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21" /></svg
+      >Island log
+    </button>
+  </footer>
+  <nav>
+    <button id="photo" aria-label="Hide controls" title="Hide controls">
+      <svg viewBox="0 0 24 24">
+        <path d="M2 7H7L9 4H15L17 7H22V20H2Z" />
+        <circle cx="12" cy="13" r="4" />
+      </svg>
+    </button>
+    <button id="minus" aria-label="Zoom out">−</button
+    ><button id="plus" aria-label="Zoom in">＋</button>
+  </nav>
+  <article hidden id="panel">
+    <button id="close" aria-label="Close">×</button>
+    <h2 id="title"></h2>
+    <p id="info"></p>
+    <div id="choices"></div>
+  </article>
+  <script src="node_modules/three/build/three.min.js"></script>
+  <script src="render.js"></script>
+  <script src="assets/island.js"></script>
+  <script src="assets/traveler.js"></script>
+  <script src="island.js"></script>
+</html>

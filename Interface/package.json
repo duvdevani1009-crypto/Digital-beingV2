@@ -1,0 +1,12 @@
+{
+  "name": "luma-isle",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "python3 check.py"
+  },
+  "dependencies": {
+    "three": "0.160.1"
+  }
+}
